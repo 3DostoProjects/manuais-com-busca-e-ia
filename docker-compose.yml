@@ -1,0 +1,16 @@
+# Manuais com Busca e IA: sobe o sistema com docker compose up -d --build
+# Dostoiewsky Carvalho | DostoLab Tecnologia LTDA | https://dostolab.com.br
+# Licença: veja o arquivo LICENSE
+services:
+  app:
+    build: ./app
+    restart: unless-stopped
+    ports:
+      # Só este computador acessa. Para abrir na rede de casa, use BIND=0.0.0.0 no .env
+      - "${BIND:-127.0.0.1}:8091:8091"
+    env_file:
+      - .env
+    volumes:
+      - ./manuais:/manuais
+      - ./dados:/dados
+    mem_limit: 600m

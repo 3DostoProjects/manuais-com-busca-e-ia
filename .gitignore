@@ -1,0 +1,13 @@
+# chaves e índice da IA (contém o texto dos seus manuais)
+.env
+dados/
+
+# seus manuais: só o exemplo vai para o Git
+manuais/*
+!manuais/comece-aqui.md
+
+__pycache__/
+*.pyc
+venv/
+.venv/
+.DS_Store

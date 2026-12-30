@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<!-- Manuais com Busca e IA | Dostoiewsky Carvalho | DostoLab Tecnologia LTDA | https://dostolab.com.br | Licença: veja o arquivo LICENSE -->
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manuais com Busca e IA</title>
+  <meta name="description" content="Central de manuais com busca, editor e assistente de IA">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="shortcut icon" href="/static/favicon.svg">
+  <link rel="apple-touch-icon" href="/static/favicon.svg">
+  <meta name="theme-color" content="#7c3aed">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- Header -->
+  <header id="header">
+    <button class="icon-btn" id="btn-toggle-sidebar" title="Sidebar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div class="logo">
+      <div class="logo-icon">⚡</div>
+      <div>
+        <div class="logo-title">Manuais</div>
+        <span class="logo-sub">DostoLab</span>
+      </div>
+    </div>
+    <div class="header-search">
+      <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="search-input" placeholder="Buscar nos manuais... (Ctrl+K)" autocomplete="off">
+    </div>
+    <div class="header-actions">
+      <div class="status-badge" id="status-badge">
+        <div class="status-dot warn" id="status-dot"></div>
+        <span id="status-text">Verificando...</span>
+      </div>
+      <button class="btn btn-ghost" id="btn-index" title="Indexar manuais para IA">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        Indexar IA
+      </button>
+      <button class="btn btn-primary" id="btn-chat-toggle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Assistente IA
+      </button>
+    </div>
+  </header>
+
+  <!-- Index Banner -->
+  <div id="index-banner">
+    ⚡ Manuais ainda não indexados para a IA. <a id="link-index">Clique aqui para indexar</a> (leva ~30s).
+  </div>
+
+  <!-- Search Panel -->
+  <div id="search-panel"></div>
+
+  <!-- Main -->
+  <div id="main">
+    <!-- Sidebar -->
+    <aside id="sidebar">
+      <div class="sidebar-header">
+        <span class="sidebar-title">📚 Manuais</span>
+        <button class="btn btn-ghost" id="btn-new-file" style="padding:4px 8px;font-size:11px;">+ Novo</button>
+      </div>
+      <div id="file-tree">
+        <div style="padding:16px;color:var(--text-muted);font-size:12px;">Carregando...</div>
+      </div>
+    </aside>
+
+    <!-- Content -->
+    <div id="content">
+      <!-- Toolbar -->
+      <div id="toolbar">
+        <span class="toolbar-path" id="toolbar-path">Selecione um arquivo</span>
+        <div id="toolbar-actions" style="display:none;gap:8px;align-items:center;">
+          <button class="btn btn-ghost" id="btn-edit">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            Editar
+          </button>
+          <button class="btn btn-ghost" id="btn-save" style="display:none;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17,21 17,13 7,13 7,21"/><polyline points="7,3 7,8 15,8"/></svg>
+            Salvar
+          </button>
+          <button class="btn btn-ghost" id="btn-cancel-edit" style="display:none;">Cancelar</button>
+          <button class="btn btn-success" id="btn-commit" style="display:none;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><circle cx="12" cy="12" r="4"/><line x1="1.05" y1="12" x2="7" y2="12"/><line x1="17.01" y1="12" x2="22.96" y2="12"/></svg>
+            Commit Gitea
+          </button>
+          <button class="btn btn-danger" id="btn-delete">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Welcome -->
+      <div id="welcome">
+        <div class="welcome-icon">📖</div>
+        <div class="welcome-title">Sua central de manuais</div>
+        <div class="welcome-sub">Selecione um manual na barra lateral ou use o Assistente IA →</div>
+        <div class="quick-links" id="quick-links"></div>
+      </div>
+
+      <!-- Viewer -->
+      <div id="viewer" style="display:none;"></div>
+
+      <!-- Editor -->
+      <div id="editor-wrap" style="display:none;flex:1;"></div>
+    </div>
+
+    <!-- Chat Panel -->
+    <div id="chat-panel">
+      <div class="chat-header">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span class="chat-title">Assistente IA</span>
+        <span class="chat-ai-badge" id="chat-model">IA</span>
+        <button class="icon-btn" id="btn-clear-chat" title="Limpar conversa">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.51"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-chat-close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="chat-messages">
+        <div class="chat-msg ai">
+          <div class="chat-bubble">
+            Olá! Leio os seus manuais e respondo com base neles, citando o arquivo de onde tirei. Como posso ajudar? 🤖
+          </div>
+        </div>
+      </div>
+      <div id="chat-input-area">
+        <textarea id="chat-input" placeholder="Pergunta sobre os manuais..." rows="1"></textarea>
+        <button id="btn-chat-send">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div id="modal-overlay">
+  <div class="modal">
+    <h3 id="modal-title">Novo arquivo</h3>
+    <input type="text" id="modal-input" placeholder="nome-do-arquivo.md">
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="modal-cancel">Cancelar</button>
+      <button class="btn btn-primary" id="modal-confirm">Criar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.2/dist/purify.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.44.0/min/vs/loader.js"></script>
+<script src="/static/js/app.js"></script>
+<script src="/static/js/chat.js"></script>
+</body>
+</html>
